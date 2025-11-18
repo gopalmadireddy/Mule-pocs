@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os"
+	xmlns:oauth2-provider="http://www.mulesoft.org/schema/mule/oauth2-provider" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/oauth2-provider http://www.mulesoft.org/schema/mule/oauth2-provider/current/mule-oauth2-provider.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+		<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="4326929e-09ef-4527-a9bb-e4c5d150483a" >
+		<http:listener-connection host="${http.host}" port="${http.port}" readTimeout="${http.timeOut}"/>
+	</http:listener-config>
+	<oauth2-provider:config name="OAuth2_Provider_Config" doc:name="OAuth2 Provider Config" doc:id="9326a4eb-ba9f-46ef-9ed9-ceb2e49361d2" listenerConfig="HTTP_Listener_config" clientStore="client_Object_store" supportedGrantTypes="CLIENT_CREDENTIALS" providerName="Mule_Oauth_provider">
+		<oauth2-provider:client-validation-rate-limiter >
+			<oauth2-provider:period-rate-limiter duration="${OAuthProvider.duration}" maximumFailureCount="${OAuthProvider.maxFailCount}" />
+		</oauth2-provider:client-validation-rate-limiter>
+		<oauth2-provider:token-config tokenStore="client_Object_store" tokenTtl="${OAuthProvider.tokenTtl}"/>
+	</oauth2-provider:config>
+	<os:config name="ObjectStore_Config" doc:name="ObjectStore Config" doc:id="3e18d463-b7af-4619-8013-5b3755338679" >
+		<os:connection />
+	</os:config>
+	<os:object-store name="client_Object_store" doc:name="Object store" doc:id="893be615-cd72-4904-85dc-ba14587bb444" config-ref="ObjectStore_Config" entryTtl="${objectStore.entryttl}" expirationInterval="${objectStore.expirationInterval}"/>
+	<configuration-properties doc:name="Configuration properties" doc:id="02ecf60c-5fd1-4223-8277-2d5fec4874e4" file="config.yaml" />
+</mule>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:oauth2-provider="http://www.mulesoft.org/schema/mule/oauth2-provider"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/oauth2-provider http://www.mulesoft.org/schema/mule/oauth2-provider/current/mule-oauth2-provider.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+	<flow name="client-create-Flow" doc:id="97020f8f-c1f2-4b85-8a04-4fe09b7db9c4" >
+		<http:listener doc:name="Listener" doc:id="6ba6dc4d-7122-4933-ba1f-feb7272a5bd4" config-ref="HTTP_Listener_config" path="/client"/>
+		<logger level="INFO" doc:name="Logger" doc:id="5a80380c-7edf-4658-9b23-b69db592b300" message='#["message for client creation started"]'/>
+		<oauth2-provider:create-client doc:name="Create client" doc:id="158f26e4-eee2-4c04-adaa-be20a4ed94b2" clientId="#[attributes.headers.client_id]" secret="#[attributes.headers.client_secret]" clientName="#[attributes.headers.client_name]" type="CONFIDENTIAL" redirectUris='#[["organization.com"]]' authorizedGrantTypes='#[["CLIENT_CREDENTIALS"]]' failIfPresent="true" description='#[""]' principal='#[""]' config-ref="OAuth2_Provider_Config"/>
+		<set-payload value='#["client created"]' doc:name="Set Payload" doc:id="1f6bdec4-32c6-4732-ab74-87044e5f2c72" />
+		<logger level="INFO" doc:name="Logger" doc:id="1ae943d6-6ec8-4993-8d2a-39d73829c243" message='"client creation success" '/>
+	</flow>
+	<flow name="client-validation-flow" doc:id="369b2cfe-b256-4390-851d-37090d3847b1" >
+		<http:listener doc:name="Listener" doc:id="ece7b4ab-0fc7-49d1-ba89-084c1bb8aff5" config-ref="HTTP_Listener_config" path="/validate" />
+		<logger level="INFO" doc:name="Logger" doc:id="fea51a38-a32b-45c1-8553-0fff2dea10f9" message='#["validation flow started"]'/>
+		<oauth2-provider:validate-token doc:name="Validate token" doc:id="78bab69f-fe53-4371-8fe2-fa0fbd512598" config-ref="OAuth2_Provider_Config"/>
+		<set-payload value="#[payload]" doc:name="Set Payload" doc:id="46746d71-a6cd-4a7f-8426-1cfff6bb432d" />
+		<logger level="INFO" doc:name="Logger" doc:id="6b5ca53d-d912-4e0f-bf27-c105763b7cc7" message="client validation done #[payload]"/>
+	</flow>
+</mule>

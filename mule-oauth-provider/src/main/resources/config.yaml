@@ -1,0 +1,15 @@
+http:
+  port: "8081"
+  host: "0.0.0.0"
+  timeOut: "30000"
+  
+objectStore:
+  entryttl: "0"
+  expirationInterval: "1"
+  
+OAuthProvider:
+  "duration": "600"
+  "maxFailCount": "5"
+  "tokenTtl": "86400"
+  redirectUrl: "organization.com"
+  grantType: "CLIENT_CREDENTIALS"
